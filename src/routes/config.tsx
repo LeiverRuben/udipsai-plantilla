@@ -31,6 +31,7 @@ const NuevaPsicologiaClinica = lazy(() => import("../pages/Fichas/PsicologiaClin
 const EditarPsicologiaClinica = lazy(() => import("../pages/Fichas/PsicologiaClinica/EditarPsicologiaClinica"));
 const NuevaPsicologiaEducativa = lazy(() => import("../pages/Fichas/PsicologiaEducativa/NuevaPsicologiaEducativa"));
 const EditarPsicologiaEducativa = lazy(() => import("../pages/Fichas/PsicologiaEducativa/EditarPsicologiaEducativa"));
+const WaisEvaluacion = lazy(() => import("../pages/Fichas/Wais/Wais"));
 const NuevaHistoriaClinica = lazy(() => import("../pages/Fichas/HistoriaClinica/NuevaHistoriaClinica"));
 const EditarHistoriaClinica = lazy(() => import("../pages/Fichas/HistoriaClinica/EditarHistoriaClinica"));
 
@@ -80,6 +81,15 @@ export const privateRouteObjects: RouteObject[] = [
     ]
   },
 
+  // Fichas
+  {
+    path: "fichas",
+    element: <PermissionRoute requiredPermission="PERM_PACIENTES" />, // Assuming same permission or PERM_RECURSOS
+    children: [
+      { path: "wais", ...protectedRoute("PERM_RECURSOS", <WaisEvaluacion />) }, // Using PERM_RECURSOS to match sidebar
+    ]
+  },
+
   // Configuración
   { path: "instituciones", ...protectedRoute("PERM_INSTITUCIONES_EDUCATIVAS", <ListaInstituciones />) },
   { path: "sedes", ...protectedRoute("PERM_SEDES", <ListaSedes />) },
@@ -91,7 +101,7 @@ export const privateRouteObjects: RouteObject[] = [
     element: <PermissionRoute requiredPermission="PERM_PACIENTES" />,
     children: [
       { index: true, element: <ListaFichasUnificadas /> },
-      
+
       // Sub-rutas específicas para Crear/Editar
       { path: "historia-clinica/nuevo", ...protectedRoute("PERM_HISTORIA_CLINICA_CREAR", <NuevaHistoriaClinica />) },
       { path: "historia-clinica/editar/:id", ...protectedRoute("PERM_HISTORIA_CLINICA_EDITAR", <EditarHistoriaClinica />) },
