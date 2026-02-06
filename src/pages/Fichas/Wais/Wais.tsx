@@ -2,19 +2,20 @@ import React, { useState } from "react";
 
 import { Calculator, Loader2, AlertCircle } from "lucide-react";
 
-import Label from "../../components/form/Label";
-import Input from "../../components/form/InputField";
-import Button from "../../components/ui/Button";
-import ComponentCard from "../../components/common/ComponentCard";
-import PageMeta from "../../components/common/PageMeta";
-import PageBreadcrumb from "../../components/common/PageBreadCrumb";
-import DatePicker from "../../components/form/date-picker";
+import Label from "../../../components/form/Label";
+import Input from "../../../components/form/input/InputField";
+import Button from "../../../components/ui/button/Button";
+import ComponentCard from "../../../components/common/ComponentCard";
+import PageMeta from "../../../components/common/PageMeta";
+import PageBreadcrumb from "../../../components/common/PageBreadCrumb";
+import DatePicker from "../../../components/form/date-picker";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import WaisProfileChart from "./WaisProfileChart";
-import PatientSearchModal from "../../components/modals/PatientSearchModal";
-import type { Paciente } from "../../services/pacientes";
+import PatientSearchModal from "../../../components/modals/PatientSearchModal";
+import type { Paciente } from "../../../services/pacientes";
 import { Search } from "lucide-react";
+import api from "../../../api/api";
 
 const getToday = (): Date => {
   const d = new Date();
@@ -242,20 +243,12 @@ export default function Wais() {
         subtests_crudos: subtestsFiltrados,
       };
 
-      const response = await fetch(
-        "/api/wais/calcular-crudo",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        }
+      const response = await api.post(
+        "/wais/calcular-crudo",
+        payload
       );
 
-      if (!response.ok) {
-        throw new Error("Error del servidor");
-      }
-
-      const data = await response.json();
+      const data = response.data;
       setResultado(data);
       setMostrarPdf(true);
     } catch {
@@ -577,6 +570,7 @@ export default function Wais() {
             <Input
               placeholder="Años, meses y días"
               value={datosGenerales.edadCronologica}
+              readOnly
             />
           </div>
         </div>
@@ -597,7 +591,6 @@ export default function Wais() {
                 name={id}
                 value={value}
                 onChange={handleSubtestChange}
-                onFocus={(e) => e.target.select()}
               />
             </div>
           ))}
@@ -688,13 +681,13 @@ export default function Wais() {
                         {row.sum}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                        {row.data.indice}
+                        {row.data?.indice ?? "-"}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                        {row.data.percentile}
+                        {row.data?.percentile ?? "-"}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                        {row.data.ic90}
+                        {row.data?.ic90 ?? "-"}
                       </td>
                     </tr>
                   ))}
@@ -705,11 +698,11 @@ export default function Wais() {
 
           <div className="p-4 bg-white dark:bg-transparent">
             <WaisProfileChart
-              icv={resultado.resultados.icv.indice}
-              irp={resultado.resultados.irp.indice}
-              imt={resultado.resultados.imt.indice}
-              ivp={resultado.resultados.ivp.indice}
-              cit={resultado.resultados.cit.indice}
+              icv={resultado.resultados.icv?.indice ?? 0}
+              irp={resultado.resultados.irp?.indice ?? 0}
+              imt={resultado.resultados.imt?.indice ?? 0}
+              ivp={resultado.resultados.ivp?.indice ?? 0}
+              cit={resultado.resultados.cit?.indice ?? 0}
             />
           </div>
         </ComponentCard>

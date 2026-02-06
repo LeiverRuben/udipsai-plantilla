@@ -10,6 +10,22 @@ export interface PageResponse<T> {
   first: boolean;
 }
 
+export type Paciente = {
+  id: number;
+  nombresApellidos: string;
+  fechaNacimiento: string;
+  genero: string;
+  documento: string;
+  tipoDocumento: string;
+  telefono: string;
+  correo: string;
+  direccion: string;
+  ciudad: string;
+  sedeId: number;
+  institucionEducativaId: number;
+  activo: boolean;
+};
+
 export interface PacienteCriteria {
   search?: string;
   ciudad?: string;
