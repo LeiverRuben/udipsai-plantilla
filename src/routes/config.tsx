@@ -31,6 +31,7 @@ const NuevaPsicologiaClinica = lazy(() => import("../pages/Fichas/PsicologiaClin
 const EditarPsicologiaClinica = lazy(() => import("../pages/Fichas/PsicologiaClinica/EditarPsicologiaClinica"));
 const NuevaPsicologiaEducativa = lazy(() => import("../pages/Fichas/PsicologiaEducativa/NuevaPsicologiaEducativa"));
 const EditarPsicologiaEducativa = lazy(() => import("../pages/Fichas/PsicologiaEducativa/EditarPsicologiaEducativa"));
+const WaisEvaluacion = lazy(() => import("../pages/Fichas/Wais/Wais"));
 const NuevaHistoriaClinica = lazy(() => import("../pages/Fichas/HistoriaClinica/NuevaHistoriaClinica"));
 const EditarHistoriaClinica = lazy(() => import("../pages/Fichas/HistoriaClinica/EditarHistoriaClinica"));
 
@@ -77,6 +78,15 @@ export const privateRouteObjects: RouteObject[] = [
       { index: true, element: <ListaPasantes /> },
       { path: "nuevo", ...protectedRoute("PERM_PASANTES_CREAR", <NuevosPasantes />) },
       { path: "editar/:id", ...protectedRoute("PERM_PASANTES_EDITAR", <EditarPasantes />) },
+    ]
+  },
+
+  // Fichas
+  {
+    path: "fichas",
+    element: <PermissionRoute requiredPermission="PERM_PACIENTES" />, // Assuming same permission or PERM_RECURSOS
+    children: [
+      { path: "wais", ...protectedRoute("PERM_RECURSOS", <WaisEvaluacion />) }, // Using PERM_RECURSOS to match sidebar
     ]
   },
 

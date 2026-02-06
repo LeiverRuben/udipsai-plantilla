@@ -98,7 +98,10 @@ const navItems: NavItem[] = [
   {
     name: "Tests",
     icon: <ClipboardList size={20} />,
-    path: "/tests",
+    // path: "/tests",  // Removed path as it now has subItems
+    subItems: [
+      { name: "WAIS", path: "/fichas/wais", pro: false }, // Using /fichas/wais as planned
+    ],
     requiredPermission: "PERM_RECURSOS",
   },
   {
