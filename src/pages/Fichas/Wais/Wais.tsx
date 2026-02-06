@@ -45,16 +45,16 @@ export default function Wais() {
   });
 
   const [subtests, setSubtests] = useState<SubtestsType>({
-    C: 0,
-    S: 0,
-    D: 0,
-    M: 0,
-    V: 0,
-    A: 0,
-    BS: 0,
-    PV: 0,
-    I: 0,
-    CN: 0,
+    C: "",
+    S: "",
+    D: "",
+    M: "",
+    V: "",
+    A: "",
+    BS: "",
+    PV: "",
+    I: "",
+    CN: "",
   });
 
   const [edadMeses, setEdadMeses] = useState<number>(0);
@@ -215,8 +215,8 @@ export default function Wais() {
 
     for (const key of Object.keys(subtests)) {
       const valRaw = subtests[key];
-      const val = valRaw === "" ? 0 : Number(valRaw);
-      if (val !== 0) {
+      const val = valRaw === "" ? null : Number(valRaw);
+      if (val !== null) {
         const [min, max] = rangos[key];
         if (val < min || val > max) {
           setErrores([
@@ -244,14 +244,15 @@ export default function Wais() {
       };
 
       const response = await api.post(
-        "/wais/calcular-crudo",
+        "wais/calcular-crudo",
         payload
       );
 
       const data = response.data;
       setResultado(data);
       setMostrarPdf(true);
-    } catch {
+    } catch (error: any) {
+      console.error("Error en cálculo WAIS:", error);
       setErrores([
         "No se pudo conectar con el backend. Verifique que el servidor esté encendido.",
       ]);
@@ -319,33 +320,33 @@ export default function Wais() {
     const body = [
       [
         "Comprensión Verbal (ICV)",
-        resultado.resultados.icv.indice,
-        resultado.resultados.icv.percentile,
-        resultado.resultados.icv.ic95,
+        resultado.resultados.icv?.indice ?? "-",
+        resultado.resultados.icv?.percentile ?? "-",
+        resultado.resultados.icv?.ic90 ?? "-",
       ],
       [
         "Razonamiento Perceptual (IRP)",
-        resultado.resultados.irp.indice,
-        resultado.resultados.irp.percentile,
-        resultado.resultados.irp.ic95,
+        resultado.resultados.irp?.indice ?? "-",
+        resultado.resultados.irp?.percentile ?? "-",
+        resultado.resultados.irp?.ic90 ?? "-",
       ],
       [
         "Memoria de Trabajo (IMT)",
-        resultado.resultados.imt.indice,
-        resultado.resultados.imt.percentile,
-        resultado.resultados.imt.ic95,
+        resultado.resultados.imt?.indice ?? "-",
+        resultado.resultados.imt?.percentile ?? "-",
+        resultado.resultados.imt?.ic90 ?? "-",
       ],
       [
         "Velocidad de Procesamiento (IVP)",
-        resultado.resultados.ivp.indice,
-        resultado.resultados.ivp.percentile,
-        resultado.resultados.ivp.ic95,
+        resultado.resultados.ivp?.indice ?? "-",
+        resultado.resultados.ivp?.percentile ?? "-",
+        resultado.resultados.ivp?.ic90 ?? "-",
       ],
       [
         "CI TOTAL (CIT)",
-        resultado.resultados.cit.indice,
-        resultado.resultados.cit.percentile,
-        resultado.resultados.cit.ic95,
+        resultado.resultados.cit?.indice ?? "-",
+        resultado.resultados.cit?.percentile ?? "-",
+        resultado.resultados.cit?.ic90 ?? "-",
       ],
     ];
 
@@ -411,11 +412,11 @@ export default function Wais() {
     finalY += 8;
 
     const indices = [
-      { label: "ICV", value: resultado.resultados.icv.indice },
-      { label: "IRP", value: resultado.resultados.irp.indice },
-      { label: "IMT", value: resultado.resultados.imt.indice },
-      { label: "IVP", value: resultado.resultados.ivp.indice },
-      { label: "CIT", value: resultado.resultados.cit.indice },
+      { label: "ICV", value: resultado.resultados.icv?.indice ?? 0 },
+      { label: "IRP", value: resultado.resultados.irp?.indice ?? 0 },
+      { label: "IMT", value: resultado.resultados.imt?.indice ?? 0 },
+      { label: "IVP", value: resultado.resultados.ivp?.indice ?? 0 },
+      { label: "CIT", value: resultado.resultados.cit?.indice ?? 0 },
     ];
 
     const chartX = 30;
@@ -582,18 +583,37 @@ export default function Wais() {
 
       <br />
       <ComponentCard title="Subtests – Puntuación Directa">
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-          {Object.entries(subtests).map(([id, value]) => (
-            <div key={id}>
-              <Label>{id}</Label>
-              <Input
-                type="number"
-                name={id}
-                value={value}
-                onChange={handleSubtestChange}
-              />
-            </div>
-          ))}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+          {Object.entries(subtests).map(([id, value]) => {
+            const resultData = resultado?.subtests?.[id];
+            return (
+              <div key={id} className="space-y-2">
+                <Label>{id}</Label>
+                <div className="space-y-1">
+                  <Input
+                    type="number"
+                    name={id}
+                    value={value}
+                    onChange={handleSubtestChange}
+                  />
+                  {resultado && (
+                    <div className="flex flex-col text-xs mt-1">
+                      {resultData?.scaled !== undefined && (
+                        <span className="text-blue-600 dark:text-blue-400 font-medium">
+                          Escalar: {resultData.scaled ?? "N/A"}
+                        </span>
+                      )}
+                      {resultData?.error && (
+                        <span className="text-amber-600 dark:text-amber-400">
+                          {resultData.error}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
 
         <div className="mt-8">
